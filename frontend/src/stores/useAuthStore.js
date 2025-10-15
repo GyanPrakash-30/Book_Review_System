@@ -4,7 +4,6 @@ import { axiosInstance } from "@/lib/axios";
 
 export const useAuthStore = create((set, get) => ({
   authUser: null,
-  sessionId: null,
   loader: {
     checkAuth: false,
     login: false,
@@ -57,8 +56,8 @@ export const useAuthStore = create((set, get) => ({
 
     try {
       const res = await axiosInstance.post("/auth/login", data);
-      const { user, sessionId } = res.data;
-      set({ authUser: user, sessionId });
+      const { user } = res.data;
+      set({ authUser: user });
       toast.success("Log in successful");
     } catch (error) {
         console.log(error);
@@ -92,6 +91,16 @@ export const useAuthStore = create((set, get) => ({
       return { success: false };
     } finally {
       state._setLoader("signup", false);
+    }
+  },
+  logOut: async () => {
+    try {
+      await axiosInstance.post("/auth/logout");
+      set({ authUser: null });
+      toast.success("Logged out successfully");
+    } catch (error) {
+      const msg = error.response?.data?.message || "Error while logging out";
+      toast.error(msg);
     }
   },
 }));
